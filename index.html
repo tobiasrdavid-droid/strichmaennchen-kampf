@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Strichmännchen Kampf - Flach 2D</title>
+<title>Strichmännchen Kampf - ALLES DRIN!</title>
 <style>
   body { margin:0; background:#222; color:white; font-family:sans-serif; text-align:center; }
   main { max-width:660px; margin:auto; padding:0 8px 8px; }
@@ -26,9 +26,10 @@
   #hint { font-size:13px; color:#ccc; padding:4px; }
   .colorDot { display:inline-block; width:14px; height:14px; border-radius:50%; vertical-align:middle; border:2px solid white; }
   #arenaShow { font-size:16px; font-weight:bold; margin:4px; }
+  #arenaRule { color:#FFD700; background:#333; padding:4px; border-radius:8px; margin:4px; font-size:13px; }
   #health { font-size:14px; margin:4px 0; }
   @media (orientation:landscape) and (max-height:520px) {
-    canvas { width:auto; max-width:100%; height:min(360px,calc(100dvh - 163px)); min-height:100px; }
+    canvas { width:auto; max-width:100%; height:min(360px,calc(100dvh - 190px)); min-height:100px; }
     .controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .controls.cpu { grid-template-columns:1fr; }
   }
@@ -37,12 +38,12 @@
 <body>
 <main>
 <h1>⚔️ Strichmännchen Schwert-Kampf ⚔️</h1>
-<div style="font-size:14px;color:#7FFF7F">🎮 FLACH 2-D - Alles wie auf Papier gemalt!</div>
+<div style="font-size:14px;color:#7FFF7F">✅ ALLES DRIN: 7 Treffer | Neue Farben | Neue Arena | Neue Gerüste | Stacheln | Flach 2-D | Computer EINFACH</div>
 <div id="menu">
   <div style="font-size:18px;margin-bottom:8px">Wen willst du bekämpfen?</div>
-  <button class="mode" id="mode1">🤖 Gegen Computer</button>
-  <button class="mode" id="mode2">👥 2 Spieler</button>
-  <div style="font-size:13px;margin-top:8px;color:#FF9999">⚠️ Achtung: Kleine Stacheln! 1x drauf = 1 Leben weg!</div>
+  <button class="mode" id="mode1">🤖 Gegen Computer - EINFACH 😊</button>
+  <button class="mode" id="mode2">👥 2 Spieler - Jeder seine Seite!</button>
+  <div style="font-size:13px;margin-top:8px;color:#FF9999">✅ Auf jedes Gerüst kannst du drauf stehen! &nbsp; ⚠️ Stacheln = 1 Leben weg!</div>
 </div>
 <div id="gameWrap" hidden>
   <div id="topInfo">
@@ -51,6 +52,7 @@
     <div>⭐ <span id="p2Label">Spieler 2</span>: <span id="p2Wins">0</span> Siege</div>
   </div>
   <div id="arenaShow">🏟️ Arena: <span id="arenaName">Wiese</span> &nbsp; | &nbsp; ⚠️ 3x kleine Stacheln!</div>
+  <div id="arenaRule">📜 <span id="arenaRuleText"></span> | 🏗️ Gerüst: <span id="arenaGeruest"></span> - ✅ DRAUF STEHEN!</div>
   <div id="health">
     Spieler 1: <span class="colorDot" id="dot1"></span> <span id="colorName1"></span> - <span id="p1Hits">0</span>/7
     &nbsp; | &nbsp;
@@ -59,7 +61,7 @@
   <div id="winBanner" hidden>
     <div id="winText" role="status"></div>
     <div id="winSub" style="font-size:14px;font-weight:normal"></div>
-    <button id="nextRoundBtn">🌈 Nächste Runde – neue Farben, Arena und Stacheln!</button>
+    <button id="nextRoundBtn">🌈 Nächste Runde – neue Farben, Arena und Gerüste!</button>
     <button id="restart">🔄 Ganz von vorne</button>
   </div>
   <canvas id="game" width="600" height="360" aria-label="Kampfarena"></canvas>
@@ -77,7 +79,7 @@
       <button data-key="l" aria-label="Spieler 2 schlagen">⚔️</button>
     </div>
   </div>
-  <div id="hint">P1: A/D laufen, W springen, F schlagen <span id="hint2"> | P2: ←/→ laufen, ↑ springen, L schlagen</span> | ⚠️ Nicht auf Stacheln!</div>
+  <div id="hint">P1: A/D laufen, W springen, F schlagen <span id="hint2"> | P2: ←/→ laufen, ↑ springen, L schlagen</span> | ✅ Auf alle Gerüste drauf springen!</div>
 </div>
 </main>
 <script>
@@ -95,15 +97,40 @@ let p1Wins = 0, p2Wins = 0;
 let confetti = [], sparks = [];
 
 const ARENAS = [
-  {name:'🌿 Wiese', sky:'#87CEEB', ground:'#8B4513', grass:'#4CAF50', deco:'flowers', platformColor:'#8B4513'},
-  {name:'🏜️ Wüste', sky:'#FFE27A', ground:'#D2A24C', grass:'#E8C46A', deco:'cactus', platformColor:'#A0522D'},
-  {name:'❄️ Schnee', sky:'#BFEFFF', ground:'#E0F0FF', grass:'#FFFFFF', deco:'snowman', platformColor:'#AAD4FF'},
-  {name:'🌙 Nacht', sky:'#1A1A4A', ground:'#333333', grass:'#222222', deco:'stars', platformColor:'#555555'},
-  {name:'🏖️ Strand', sky:'#7EC8FF', ground:'#F2D492', grass:'#F2D492', deco:'palms', platformColor:'#C19A6B'},
-  {name:'🌋 Vulkan', sky:'#3A0A0A', ground:'#3A3A3A', grass:'#555555', deco:'lava', platformColor:'#6B2A2A'},
-  {name:'🌸 Blumenfeld', sky:'#FFC8DD', ground:'#7A4A2A', grass:'#7FB069', deco:'flowers2', platformColor:'#5A3A2A'},
-  {name:'🍬 Zuckerland', sky:'#FFB6E6', ground:'#FF8FC8', grass:'#FFB6E6', deco:'candy', platformColor:'#FF69B4'}
+  {name:'🌿 Wiese', sky:'#87CEEB', ground:'#8B4513', grass:'#4CAF50', type:'normal',
+    rule:'Normal', geruest:'Holz-Gerüst + Baumhaus',
+    platforms:[[80,210,100],[420,210,100],[250,160,90]],
+    structs:[['wood',70,210,120,100],['treehouse',420,150,100,70]]},
+  {name:'🏜️ Wüste - Treibsand', sky:'#FFE27A', ground:'#D2A24C', grass:'#E8C46A', type:'sand',
+    rule:'TREIBSAND Mitte = langsam!', geruest:'Pyramide + Holz-Turm', hazard:[250,100],
+    platforms:[[240,190,120],[80,220,100],[420,220,100]],
+    structs:[['pyramid',60,210,140,90],['tower',440,170,80,130]]},
+  {name:'❄️ Schnee - Eis', sky:'#BFEFFF', ground:'#E0F0FF', grass:'#FFFFFF', type:'ice',
+    rule:'GLATT! Du rutschst weit!', geruest:'Iglu + Eis-Turm',
+    platforms:[[90,200,110],[400,200,110],[250,150,90]],
+    structs:[['igloo',60,250,110,50],['icetower',430,160,90,140]]},
+  {name:'🌙 Nacht - Mond', sky:'#1A1A4A', ground:'#333333', grass:'#222222', type:'moon',
+    rule:'MOND: Springst doppelt hoch!', geruest:'Sternwarte + Raketen-Gerüst', gravity:0.25, jump:-14,
+    platforms:[[90,110,100],[410,90,100],[250,60,90]],
+    structs:[['observatory',60,180,110,120],['rocket',430,150,90,150]]},
+  {name:'🏖️ Strand - Wind', sky:'#7EC8FF', ground:'#F2D492', grass:'#F2D492', type:'wind',
+    rule:'WIND schiebt nach rechts!', geruest:'Steg + Rettungsturm', wind:0.8,
+    platforms:[[100,200,110],[400,180,110],[250,130,90]],
+    structs:[['pier',30,260,160,40],['lifetower',430,140,90,160]]},
+  {name:'🌋 Vulkan - Lava', sky:'#3A0A0A', ground:'#3A3A3A', grass:'#555555', type:'lava',
+    rule:'LAVA Mitte tut weh!', geruest:'Fels-Turm + Lava-Brücke', hazard:[260,80],
+    platforms:[[240,190,120],[80,210,100],[420,210,100]],
+    structs:[['rock',50,180,110,120],['lavabridge',230,190,140,14]]},
+  {name:'🍬 Zuckerland - Trampolin', sky:'#FFB6E6', ground:'#FF8FC8', grass:'#FFB6E6', type:'bouncy',
+    rule:'BODEN = TRAMPOLIN!', geruest:'Lolli-Turm + Zuckerstangen-Gerüst',
+    platforms:[[90,200,110],[400,200,110],[250,150,90]],
+    structs:[['lolli',70,160,90,140],['candy',430,170,100,130]]},
+  {name:'🌸 Blumenfeld - Fahrend', sky:'#FFC8DD', ground:'#7A4A2A', grass:'#7FB069', type:'moving',
+    rule:'PLATTFORMEN FAHREN!', geruest:'Blumenturm + Ranken-Gerüst',
+    platforms:[[100,200,110,1.2,120],[400,160,110,-1.2,120],[250,120,90,1.5,100]],
+    structs:[['flower',60,170,100,130],['vine',440,160,90,140]]}
 ];
+
 const COLORS = [
   ['Blau','#0066FF'], ['Rot','#FF2222'], ['Grün','#00AA00'], ['Lila','#8800FF'],
   ['Orange','#FF8800'], ['Türkis','#00CCCC'], ['Pink','#FF00AA'], ['Gelb','#FFDD00'],
@@ -113,25 +140,54 @@ const choose = list => list[Math.floor(Math.random()*list.length)];
 const clampX = x => Math.max(30,Math.min(570,x));
 let currentArena, p1, p2;
 
-function pickArena() {
-  const arena = choose(ARENAS.filter(item => item.name !== currentArena?.name));
-  const platforms = [
-    {x:80+Math.random()*80, y:200+Math.random()*30, w:110,h:14},
-    {x:380+Math.random()*60,y:160+Math.random()*30,w:110,h:14},
-    {x:240+Math.random()*60,y:120+Math.random()*30,w:90,h:14}
-  ];
-  const spots = [180,250,350,420];
-  const first = spots.splice(Math.floor(Math.random()*spots.length),1)[0];
+function buildArena(template) {
+  const platforms = template.platforms.map(([x,y,w,speed=0,range=0]) => ({
+    x,y,w,h:14,speed,baseX:x,range,delta:0
+  }));
+  const structs = template.structs.map(([kind,x,y,w,h]) => ({kind,x,y,w,h}));
+  const roofs = structs.flatMap(s => {
+    if (['pyramid','igloo','rock'].includes(s.kind)) {
+      const offset = s.kind === 'igloo' ? 0 : 20;
+      return [
+        {x:s.x+s.w/2-25,y:s.y+offset,w:50,delta:0},
+        {x:s.x+10,y:Math.min(280,s.y+offset+25),w:s.w-20,delta:0}
+      ];
+    }
+    return [{x:s.x,y:s.y,w:s.w,delta:0}];
+  });
+  const spots = template.type === 'lava' ? [180,350,420,140,460] : [180,250,350,420,140,460];
+  const spikes = Array.from({length:template.type === 'lava' ? 3 : 2}, () => ({
+    x:spots.splice(Math.floor(Math.random()*spots.length),1)[0],y:292,w:32,h:14,platform:null
+  }));
   const platform = choose(platforms);
-  const spikes = [first,choose(spots)].map(x => ({x,y:292,w:32,h:14,platform:null}));
   spikes.push({x:platform.x+platform.w/2-16,y:platform.y-12,w:32,h:12,platform});
-  return {...arena,platforms,spikes};
+  return {gravity:0.6,jump:-11,wind:0,...template,platforms,structs,standables:[...platforms,...roofs],spikes};
+}
+
+function pickArena() {
+  return buildArena(choose(ARENAS.filter(item => item.name !== currentArena?.name)));
+}
+
+function movePlatforms() {
+  for (const p of currentArena.platforms) {
+    if (!p.speed) continue;
+    const min = Math.max(0,p.baseX-p.range);
+    const max = Math.min(600-p.w,p.baseX+p.range);
+    const next = Math.max(min,Math.min(max,p.x+p.speed));
+    p.delta = next-p.x;
+    p.x = next;
+    if (next===min || next===max) p.speed *= -1;
+  }
+  for (const s of currentArena.spikes) {
+    if (s.platform) s.x = s.platform.x+s.platform.w/2-16;
+  }
 }
 
 function makeFighter(x, [colorName,color], facing) {
   return {x,y:260,vx:0,vy:0,colorName,color,facing,hp:7,onGround:true,platform:null,
     attacking:false,attackTime:0,attackCooldown:0,hurtTime:0,spikeCooldown:0,
-    swordAngle:0.4,swordTarget:0.4,dead:false,isWinner:false,victoryTime:0};
+    swordAngle:0.4,swordTarget:0.4,dead:false,isWinner:false,victoryTime:0,
+    lavaCooldown:0,slideVx:0,thinkTimer:0,cpuLeft:false,cpuRight:false,cpuJump:false,cpuHit:false};
 }
 
 function fighterName(p) {
@@ -164,6 +220,8 @@ function resetRound() {
   byId('controls').hidden = false;
   byId('roundNum').textContent = round;
   byId('arenaName').textContent = currentArena.name;
+  byId('arenaRuleText').textContent = currentArena.rule;
+  byId('arenaGeruest').textContent = currentArena.geruest;
   byId('p2HealthLabel').textContent = mode === 'cpu' ? 'Computer' : 'Spieler 2';
   for (const [i,p] of [[1,p1],[2,p2]]) {
     byId('p'+i+'Label').textContent = fighterName(p);
@@ -193,49 +251,81 @@ function pressed(key) {
   return keys.has(key) || [...pointers.values()].includes(key);
 }
 
+function inHazard(p, arena) {
+  return arena.hazard && p.y>=250 && p.x>arena.hazard[0] && p.x<arena.hazard[0]+arena.hazard[1];
+}
+
 function updateFighter(p, leftKey, rightKey, jumpKey, hitKey, isCPU) {
   if (gameOver || p.dead) return;
   if (p.attackCooldown > 0) p.attackCooldown--;
   if (p.hurtTime > 0) p.hurtTime--;
   if (p.spikeCooldown > 0) p.spikeCooldown--;
+  if (p.lavaCooldown > 0) p.lavaCooldown--;
   if (p.attacking && ++p.attackTime > 18) { p.attacking=false; p.attackTime=0; }
 
+  const arena = currentArena;
   let wantLeft, wantRight, wantJump, wantHit;
   if (isCPU) {
-    const dx = p1.x-p.x;
-    const dist = Math.abs(dx);
-    wantLeft = dx < -45;
-    wantRight = dx > 45;
-    wantJump = Math.random()<0.008 || (p1.y<200 && Math.random()<0.01)
-      || currentArena.spikes.some(s => !s.platform && Math.abs(p.x-(s.x+s.w/2))<35 && p.y>240);
-    wantHit = dist<60 && p.attackCooldown===0 && Math.random()<0.08;
+    if (++p.thinkTimer % 25 === 0) {
+      const dx = p1.x-p.x;
+      const dist = Math.abs(dx);
+      const move = dist>60 && Math.random()<(dist>90 ? 0.7 : 0.4);
+      p.cpuLeft = move && dx<0;
+      p.cpuRight = move && dx>0;
+      p.cpuJump = Math.random()<0.02;
+      p.cpuHit = dist<55 && p.attackCooldown===0 && Math.random()<0.15;
+      if (dist<55) p.facing = dx<0 ? -1 : 1;
+    }
+    wantLeft=p.cpuLeft; wantRight=p.cpuRight; wantHit=p.cpuHit;
+    wantJump=p.cpuJump || arena.spikes.some(s => !s.platform && p.y>240
+      && Math.abs(p.x-(s.x+s.w/2))<30 && Math.random()<0.2);
   } else {
     wantLeft=pressed(leftKey); wantRight=pressed(rightKey);
     wantJump=pressed(jumpKey); wantHit=pressed(hitKey);
   }
 
-  p.vx = wantRight ? 3.2 : wantLeft ? -3.2 : 0;
-  if (p.vx) p.facing=Math.sign(p.vx);
-  const oldY = p.y;
-  p.x = clampX(p.x+p.vx);
-  if (wantJump && p.onGround) { p.vy=-11; p.onGround=false; p.platform=null; }
-  p.vy += 0.6;
-  p.y += p.vy;
-  if (p.y>=260) { p.y=260; p.vy=0; p.onGround=true; p.platform=null; }
-  if (p.vy>=0) {
-    for (const plat of currentArena.platforms) {
-      if (p.x>plat.x-8 && p.x<plat.x+plat.w+8 && oldY+30<=plat.y+2 && p.y+30>=plat.y) {
-        p.y=plat.y-30; p.vy=0; p.onGround=true; p.platform=plat;
-        break;
-      }
-    }
+  const speed = arena.type==='sand' && inHazard(p,arena) ? 1.2 : isCPU ? 1.7 : 3.2;
+  const direction = wantRight ? 1 : wantLeft ? -1 : 0;
+  if (direction) p.facing=direction;
+  if (arena.type==='ice') {
+    const limit = isCPU ? 1.7 : 4;
+    p.slideVx = direction
+      ? Math.max(-limit,Math.min(limit,p.slideVx+direction*0.4))
+      : p.slideVx*0.98;
+    p.vx=p.slideVx;
+  } else {
+    p.vx=direction*speed;
   }
-  if (p.platform && (p.x<p.platform.x-8 || p.x>p.platform.x+p.platform.w+8)) {
+  const oldY=p.y;
+  if (wantJump && p.onGround) { p.vy=arena.jump; p.onGround=false; p.platform=null; }
+  const nextX=p.x+p.vx+arena.wind+(p.platform?.delta ?? 0);
+  p.x=clampX(nextX);
+  if (p.x!==nextX) p.slideVx=0;
+  if (p.platform && (p.x<=p.platform.x-8 || p.x>=p.platform.x+p.platform.w+8)) {
     p.onGround=false; p.platform=null;
   }
 
+  p.vy+=arena.gravity;
+  p.y+=p.vy;
+  if (p.vy>=0) {
+    let landing=null;
+    for (const surface of arena.standables) {
+      if (p.x>surface.x-8 && p.x<surface.x+surface.w+8 && oldY+30<=surface.y+3
+        && p.y+30>=surface.y && (!landing || surface.y<landing.y)) landing=surface;
+    }
+    if (landing) {
+      p.y=landing.y-30; p.vy=0; p.onGround=true; p.platform=landing;
+    } else if (p.y>=260) {
+      if (arena.type==='bouncy' && p.vy>5 && !p.onGround) {
+        p.vy=-11; p.y=259;
+      } else {
+        p.y=260; p.vy=0; p.onGround=true; p.platform=null;
+      }
+    }
+  }
+
   if (wantHit && p.attackCooldown===0 && !p.attacking) {
-    p.attacking=true; p.attackTime=0; p.attackCooldown=28;
+    p.attacking=true; p.attackTime=0; p.attackCooldown=isCPU ? 75 : 28;
   }
   if (p.attacking) p.swordTarget=-1.2+p.attackTime/18*2.4;
   else if (!p.onGround) p.swordTarget=p.vy<0 ? -1.4 : 1.1;
@@ -243,6 +333,11 @@ function updateFighter(p, leftKey, rightKey, jumpKey, hitKey, isCPU) {
   if (p.hurtTime) p.swordTarget=0.6+Math.sin(time*0.8)*0.5;
   p.swordAngle += (p.swordTarget-p.swordAngle)*0.25;
   checkSpikes(p);
+  if (!gameOver && arena.type==='lava' && !p.lavaCooldown && inHazard(p,arena)) {
+    p.lavaCooldown=50; p.vy=-8; p.onGround=false; p.platform=null;
+    sparks.push({x:p.x,y:p.y+20,life:15,spike:true});
+    takeHit(p);
+  }
 }
 
 function checkSpikes(p) {
@@ -273,6 +368,7 @@ function checkHit(attacker, defender) {
   if (gameOver || !attacker.attacking || attacker.attackTime!==8) return;
   const dx=defender.x-attacker.x;
   if (Math.sign(dx)!==attacker.facing && Math.abs(dx)>10) return;
+  if (attacker===p2 && mode==='cpu' && Math.random()<0.3) return;
   if (Math.abs(dx)<55 && Math.abs(defender.y-attacker.y)<60) {
     defender.x=clampX(defender.x+attacker.facing*18);
     sparks.push({x:defender.x-attacker.facing*10,y:defender.y-10,life:12});
@@ -395,6 +491,9 @@ function drawStickman(p) {
     }
     ctx.fillStyle=col; ctx.font='bold 11px sans-serif';
     ctx.fillText(p.colorName.toUpperCase()+(p.isWinner ? ' GEWINNT!' : ''),0,p.isWinner ? -92 : -62);
+    if (p===p2 && mode==='cpu' && !p.vx && p.onGround && !p.attacking && !p.isWinner) {
+      ctx.fillStyle='black'; ctx.fillText('Zzz',20,-55);
+    }
   }
   ctx.restore();
   drawHealthBarAbove(p);
@@ -413,45 +512,126 @@ function drawSpikes() {
   }
 }
 
+function drawStruct(s) {
+  const {kind,x,y,w,h}=s;
+  ctx.save();
+  ctx.textAlign='left';
+  ctx.font='20px sans-serif';
+  let icon;
+  switch (kind) {
+    case 'wood':
+    case 'pier':
+    case 'vine': {
+      const color=kind==='vine' ? '#00AA00' : '#8B4513';
+      rect(color,x,y,w,12); rect(color,x+8,y+12,8,h-12); rect(color,x+w-16,y+12,8,h-12);
+      if (kind==='wood') {
+        ctx.strokeStyle='#5A2A00'; ctx.lineWidth=3;
+        line(x,y+h,x+w,y+12); line(x+w,y+h,x,y+12);
+      }
+      icon={wood:'🪵',pier:'⚓',vine:'🌿'}[kind];
+      break;
+    }
+    case 'treehouse':
+      rect('#8B4513',x+40,y+40,10,h-40);
+      rect('#A0522D',x,y+4,w,36);
+      circle('#4CAF50',x+50,y-10,35);
+      icon='🏠';
+      break;
+    case 'pyramid':
+      triangle('#D2A24C',x,y+h,x+w/2,y+20,x+w,y+h);
+      rect('#A0522D',x+50,y+50,40,40);
+      rect('black',x+60,y+65,20,25);
+      break;
+    case 'tower':
+    case 'icetower':
+      rect(kind==='tower' ? '#A0522D' : '#AAD4FF',x,y,w,h);
+      if (kind==='tower') {
+        rect('white',x+20,y+30,15,15); rect('white',x+45,y+30,15,15);
+      } else {
+        triangle('#87CEEB',x,y+4,x+w/2,y-16,x+w,y+4);
+      }
+      icon=kind==='tower' ? '🗼' : '❄️';
+      break;
+    case 'igloo':
+      ctx.fillStyle='white'; ctx.strokeStyle='#AAD4FF'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(x+w/2,y+h,w/2,Math.PI,0); ctx.fill(); ctx.stroke();
+      rect('#87CEEB',x+w/2-15,y+h-25,30,25);
+      rect('black',x+w/2-8,y+h-20,16,20);
+      break;
+    case 'observatory':
+      rect('#555',x,y+60,w,h-60);
+      ctx.fillStyle='#888'; ctx.beginPath(); ctx.arc(x+w/2,y+60,w/2,Math.PI,0); ctx.fill();
+      icon='🔭';
+      break;
+    case 'rocket':
+      rect('#CCC',x+10,y+60,w-20,h-60);
+      triangle('red',x+10,y+60,x+w/2,y+20,x+w-10,y+60);
+      icon='🚀';
+      break;
+    case 'lifetower':
+      rect('white',x+30,y+40,w-60,h-40);
+      rect('red',x,y,w,20);
+      circle('red',x+w/2,y+25,20);
+      icon='⛑️';
+      break;
+    case 'rock':
+      rect('#666',x,y+40,w,h-40);
+      triangle('#888',x,y+40,x+w/2,y+20,x+w,y+40);
+      icon='🪨';
+      break;
+    case 'lavabridge':
+      rect('#6B2A2A',x,y,w,14); rect('#FF4500',x,y+11,w,3);
+      break;
+    case 'lolli':
+    case 'flower':
+      rect(kind==='lolli' ? 'white' : '#00AA00',x+w/2-5,y+30,10,h-30);
+      circle('#FF69B4',x+w/2,y+20,kind==='lolli' ? 30 : 25);
+      circle(kind==='lolli' ? 'white' : '#FFD700',x+w/2,y+20,kind==='lolli' ? 15 : 10);
+      icon=kind==='lolli' ? '🍭' : '🌸';
+      break;
+    case 'candy':
+      rect('#FF69B4',x,y,w,h);
+      rect('red',x+10,y+20,8,h-20); rect('red',x+30,y+20,8,h-20);
+      icon='🍬';
+      break;
+  }
+  if (icon) ctx.fillText(icon,x+w/2-10,y+Math.min(h-5,Math.round(h*0.68)));
+  ctx.restore();
+}
+
 function drawArena() {
   const a=currentArena;
   rect(a.sky,0,0,600,360);
-  if (a.deco==='stars') {
+  if (a.type==='moon') {
     for (let i=0;i<30;i++) rect('white',20+i*19,20+(i*37)%120,2,2);
     circle('#FFFACD',500,50,20);
   } else {
     circle('#FFD700',300,35,20);
     circle('white',80,50,16); circle('white',110,50,20); circle('white',140,50,16);
   }
+  ctx.textAlign='center'; ctx.font='bold 14px sans-serif'; ctx.fillStyle='white';
+  if (a.type==='wind') ctx.fillText('💨 💨 WIND → →',300,80);
+  if (a.type==='moon') ctx.fillText('🌙 Wenig Schwerkraft!',300,80);
   rect(a.ground,0,300,600,60);
   rect(a.grass,0,300,600,10);
-  switch (a.deco) {
-    case 'flowers':
-    case 'flowers2':
-      circle('#FF69B4',50,308,4); circle('#FFD700',550,308,4);
-      break;
-    case 'cactus':
-      rect('#00AA00',40,270,10,30); rect('#00AA00',30,280,8,8);
-      rect('#00AA00',50,275,8,8); rect('#00AA00',540,270,10,30);
-      break;
-    case 'snowman':
-      for (const x of [50,550]) { circle('white',x,285,11); circle('white',x,265,8); }
-      rect('orange',50,262,10,3);
-      break;
-    case 'palms':
-      for (const x of [40,545]) { rect('#00AA00',x,275,6,25); rect('#00AA00',x-10,275,26,6); }
-      break;
-    case 'lava':
-      rect('#FF4500',0,310,600,6); circle('#FF0000',80,290,13);
-      break;
-    case 'candy':
-      circle('#FF69B4',50,300,10); circle('#00CCCC',550,300,10);
-      break;
+  if (a.hazard) {
+    const [x,width]=a.hazard;
+    rect(a.type==='sand' ? '#C19A3A' : '#FF4500',x,300,width,10);
+    ctx.fillStyle=a.type==='sand' ? '#62490C' : '#FF4500';
+    ctx.fillText(a.type==='sand' ? 'TREIBSAND' : 'LAVA!',x+width/2,295);
   }
+  if (a.type==='bouncy') {
+    ctx.fillStyle='#AA005A'; ctx.fillText('TRAMPOLIN-BODEN!',300,295);
+  }
+  for (const structure of a.structs) drawStruct(structure);
+  for (const surface of a.standables.slice(a.platforms.length)) {
+    rect('#FFD700',surface.x,surface.y,surface.w,4);
+  }
+  const platformColor=a.type==='ice' ? '#AAD4FF' : a.type==='moon' ? '#555' : '#8B4513';
   for (const p of a.platforms) {
-    rect(a.platformColor,p.x,p.y,p.w,p.h);
-    rect(a.platformColor,p.x+8,p.y+p.h,5,300-p.y-p.h);
-    rect(a.platformColor,p.x+p.w-13,p.y+p.h,5,300-p.y-p.h);
+    rect(platformColor,p.x,p.y,p.w,p.h);
+    rect(platformColor,p.x+8,p.y+p.h,5,300-p.y-p.h);
+    rect(platformColor,p.x+p.w-13,p.y+p.h,5,300-p.y-p.h);
   }
   drawSpikes();
 }
@@ -490,6 +670,7 @@ function loop(now) {
     advanced=true;
     time++;
     if (gameOver) continue;
+    movePlatforms();
     updateFighter(p1,'a','d','w','f',false);
     updateFighter(p2,'arrowleft','arrowright','arrowup','l',mode==='cpu');
     checkHit(p1,p2); checkHit(p2,p1);
