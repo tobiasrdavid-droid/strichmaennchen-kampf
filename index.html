@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Strichmännchen Kampf - ALLES DRIN!</title>
+<title>Ninja Kampf - Mit Namen!</title>
 <style>
   body { margin:0; background:#222; color:white; font-family:sans-serif; text-align:center; }
   main { max-width:660px; margin:auto; padding:0 8px 8px; }
@@ -22,6 +22,7 @@
   .controls { display:grid; gap:6px; margin:8px auto; max-width:600px; }
   .pad { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
   .pad button { min-width:0; min-height:44px; padding:6px 0; border:1px solid #fff9; border-radius:10px; background:var(--pad-color); color:white; text-shadow:0 1px 3px black,0 0 3px black; font-size:20px; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+  .pad-name { grid-column:1/-1; font-size:12px; font-weight:bold; }
   .pad button:active { filter:brightness(1.35); }
   #hint { font-size:13px; color:#ccc; padding:4px; }
   .colorDot { display:inline-block; width:14px; height:14px; border-radius:50%; vertical-align:middle; border:2px solid white; }
@@ -29,7 +30,7 @@
   #arenaRule { color:#FFD700; background:#333; padding:4px; border-radius:8px; margin:4px; font-size:13px; }
   #health { font-size:14px; margin:4px 0; }
   @media (orientation:landscape) and (max-height:520px) {
-    canvas { width:auto; max-width:100%; height:min(360px,calc(100dvh - 190px)); min-height:100px; }
+    canvas { width:auto; max-width:100%; height:min(360px,calc(100dvh - 210px)); min-height:100px; }
     .controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .controls.cpu { grid-template-columns:1fr; }
   }
@@ -37,13 +38,13 @@
 </head>
 <body>
 <main>
-<h1>⚔️ Strichmännchen Schwert-Kampf ⚔️</h1>
-<div style="font-size:14px;color:#7FFF7F">✅ ALLES DRIN: 7 Treffer | Neue Farben | Neue Arena | Neue Gerüste | Stacheln | Flach 2-D | Computer EINFACH</div>
+<h1>🥷 Ninja Schwert-Kampf 🥷</h1>
+<div style="font-size:14px;color:#7FFF7F">🥷 NINJAS statt Strichmännchen! &nbsp; 🏷️ Immer andere Namen! &nbsp; ✅ ALLES DRIN</div>
 <div id="menu">
   <div style="font-size:18px;margin-bottom:8px">Wen willst du bekämpfen?</div>
-  <button class="mode" id="mode1">🤖 Gegen Computer - EINFACH 😊</button>
-  <button class="mode" id="mode2">👥 2 Spieler - Jeder seine Seite!</button>
-  <div style="font-size:13px;margin-top:8px;color:#FF9999">✅ Auf jedes Gerüst kannst du drauf stehen! &nbsp; ⚠️ Stacheln = 1 Leben weg!</div>
+  <button class="mode" id="mode1">🤖 Gegen Computer-Ninja - EINFACH 😊</button>
+  <button class="mode" id="mode2">👥 2 Ninjas - Jeder seine Seite!</button>
+  <div style="font-size:13px;margin-top:8px;color:#FF9999">Jede Runde 2 komplett neue Ninja-Namen!</div>
 </div>
 <div id="gameWrap" hidden>
   <div id="topInfo">
@@ -51,28 +52,30 @@
     <div id="roundInfo">Runde <span id="roundNum">1</span></div>
     <div>⭐ <span id="p2Label">Spieler 2</span>: <span id="p2Wins">0</span> Siege</div>
   </div>
-  <div id="arenaShow">🏟️ Arena: <span id="arenaName">Wiese</span> &nbsp; | &nbsp; ⚠️ 3x kleine Stacheln!</div>
+  <div id="arenaShow">🏟️ Arena: <span id="arenaName">Wiese</span></div>
   <div id="arenaRule">📜 <span id="arenaRuleText"></span> | 🏗️ Gerüst: <span id="arenaGeruest"></span> - ✅ DRAUF STEHEN!</div>
   <div id="health">
-    Spieler 1: <span class="colorDot" id="dot1"></span> <span id="colorName1"></span> - <span id="p1Hits">0</span>/7
+    Spieler 1: <span class="colorDot" id="dot1"></span> <span id="colorName1"></span> - <b id="name1"></b> - <span id="p1Hits">0</span>/7
     &nbsp; | &nbsp;
-    <span id="p2HealthLabel">Spieler 2</span>: <span class="colorDot" id="dot2"></span> <span id="colorName2"></span> - <span id="p2Hits">0</span>/7
+    <span id="p2HealthLabel">Spieler 2</span>: <span class="colorDot" id="dot2"></span> <span id="colorName2"></span> - <b id="name2"></b> - <span id="p2Hits">0</span>/7
   </div>
   <div id="winBanner" hidden>
     <div id="winText" role="status"></div>
     <div id="winSub" style="font-size:14px;font-weight:normal"></div>
-    <button id="nextRoundBtn">🌈 Nächste Runde – neue Farben, Arena und Gerüste!</button>
+    <button id="nextRoundBtn">🌈 Nächste Runde – 2 neue Ninjas, neue Farben und neue Arena!</button>
     <button id="restart">🔄 Ganz von vorne</button>
   </div>
   <canvas id="game" width="600" height="360" aria-label="Kampfarena"></canvas>
   <div id="controls" class="controls">
     <div class="pad" id="pad1" role="group" aria-label="Spieler 1">
+      <div class="pad-name" id="padName1"></div>
       <button data-key="a" aria-label="Spieler 1 links">⬅️</button>
       <button data-key="d" aria-label="Spieler 1 rechts">➡️</button>
       <button data-key="w" aria-label="Spieler 1 springen">⬆️</button>
       <button data-key="f" aria-label="Spieler 1 schlagen">⚔️</button>
     </div>
     <div class="pad" id="pad2" role="group" aria-label="Spieler 2">
+      <div class="pad-name" id="padName2"></div>
       <button data-key="arrowleft" aria-label="Spieler 2 links">⬅️</button>
       <button data-key="arrowright" aria-label="Spieler 2 rechts">➡️</button>
       <button data-key="arrowup" aria-label="Spieler 2 springen">⬆️</button>
@@ -95,6 +98,35 @@ let gameStarted = false, gameOver = false;
 let time = 0, round = 1;
 let p1Wins = 0, p2Wins = 0;
 let confetti = [], sparks = [];
+
+const ALL_NAMES = [
+  'Ninji','Samurai','Zorro','Pirati','Kämpfi','Blitzi','Flitzi','Zacki',
+  'Shadow','Blitz','Donner','Fuego','Frosti','Rocki','Turbo','Flummi',
+  'Kage','Hiro','Kenji','Yuki','Ryu','Kai','Sora','Taro',
+  'Schatten','Sturm','Flamme','Pfeil','Wolf','Tiger','Fuchs','Adler',
+  'Wuseli','Hüpfi','Schwerti','Raseri','Blubbi','Knicki','Flinki','Mucki',
+  'Keks','Krümel','Floh','Purzel','Wölkchen','Bravo','Joker','Hai',
+  'Ninja-Max','Sensei','Meister','Krieger','Ritter','Käptn','Supi','Dribbel'
+];
+let nameDeck = [];
+let lastNames = [];
+
+function pickNewNames() {
+  if (nameDeck.length < 2) {
+    const nextDeck = [...ALL_NAMES];
+    for (let i=nextDeck.length-1;i>0;i--) {
+      const j = Math.floor(Math.random()*(i+1));
+      [nextDeck[i],nextDeck[j]] = [nextDeck[j],nextDeck[i]];
+    }
+
+    // Draw from the end. Keep the previous pair out of the first draw.
+    const eligible = nextDeck.filter(name => !lastNames.includes(name));
+    const firstPair = eligible.slice(-2);
+    nameDeck = nextDeck.filter(name => !firstPair.includes(name)).concat(firstPair);
+  }
+  lastNames = [nameDeck.pop(),nameDeck.pop()];
+  return lastNames;
+}
 
 const ARENAS = [
   {name:'🌿 Wiese', sky:'#87CEEB', ground:'#8B4513', grass:'#4CAF50', type:'normal',
@@ -183,15 +215,16 @@ function movePlatforms() {
   }
 }
 
-function makeFighter(x, [colorName,color], facing) {
-  return {x,y:260,vx:0,vy:0,colorName,color,facing,hp:7,onGround:true,platform:null,
+function makeFighter(x, [colorName,color], facing, name) {
+  return {x,y:260,vx:0,vy:0,colorName,color,name,facing,hp:7,onGround:true,platform:null,
     attacking:false,attackTime:0,attackCooldown:0,hurtTime:0,spikeCooldown:0,
     swordAngle:0.4,swordTarget:0.4,dead:false,isWinner:false,victoryTime:0,
     lavaCooldown:0,slideVx:0,thinkTimer:0,cpuLeft:false,cpuRight:false,cpuJump:false,cpuHit:false};
 }
 
 function fighterName(p) {
-  return (p === p1 ? 'Spieler 1' : mode === 'cpu' ? 'Computer' : 'Spieler 2')+' ('+p.colorName+')';
+  const role = p === p2 && mode === 'cpu' ? '🤖' : '🥷';
+  return role+' '+p.name+' ('+p.colorName+')';
 }
 
 function updateTopInfo() {
@@ -209,8 +242,9 @@ function clearInput() {
 function resetRound() {
   const first = choose(COLORS.filter(([name]) => name !== p1?.colorName));
   const second = choose(COLORS.filter(color => color !== first && color[0] !== p2?.colorName));
-  p1 = makeFighter(120,first,1);
-  p2 = makeFighter(480,second,-1);
+  const [name1,name2] = pickNewNames();
+  p1 = makeFighter(120,first,1,name1);
+  p2 = makeFighter(480,second,-1,name2);
   currentArena = pickArena();
   gameOver = false;
   confetti = [];
@@ -227,6 +261,8 @@ function resetRound() {
     byId('p'+i+'Label').textContent = fighterName(p);
     byId('dot'+i).style.background = p.color;
     byId('colorName'+i).textContent = p.colorName;
+    byId('name'+i).textContent = p.name;
+    byId('padName'+i).textContent = '🥷 '+p.name.toUpperCase();
     byId('pad'+i).style.setProperty('--pad-color',p.color);
   }
   updateTopInfo();
@@ -396,7 +432,7 @@ function endRound(loser) {
   if (loser.x>260 && loser.x<340) loser.x=420;
   const name=fighterName(winner);
   byId('winText').textContent='🏆 '+name+' gewinnt Runde '+round+'! 🏆';
-  byId('winSub').textContent=name+' steht als Sieger in der Mitte!';
+  byId('winSub').textContent=name+' ist der Ninja-Meister! 🎉';
   byId('winBanner').hidden=false;
   byId('controls').hidden=true;
   clearInput();
@@ -443,57 +479,83 @@ function drawSword(p,x,y,angle) {
   ctx.translate(x,y);
   ctx.rotate(angle*p.facing);
   ctx.scale(p.facing,1);
-  rect('#8B4513',0,-2,8,4);
-  rect('#CCCCCC',8,-2.5,30,5);
-  triangle('#CCCCCC',38,-3,44,0,38,3);
+  rect('#333',0,-2,8,4);
+  rect('#DDD',8,-2.5,32,5);
+  triangle('#DDD',40,-3,46,0,40,3);
   rect('#FFD700',8,-5,3,10);
   ctx.restore();
 }
 
-function drawStickman(p) {
+function drawNinja(p) {
   ctx.save();
   ctx.translate(p.x,p.y);
-  ctx.lineWidth=4; ctx.lineCap='round';
   if (p.dead) {
     ctx.translate(0,22); ctx.rotate(p.facing*Math.PI/2);
-    ctx.strokeStyle='#888888';
-    line(0,0,0,30);
-    ctx.beginPath(); ctx.arc(0,-12,12,0,Math.PI*2); ctx.stroke();
-    ctx.strokeStyle='#FF0000'; ctx.lineWidth=3;
+    rect(p.color,-14,-12,28,24);
+    circle('#222',0,-12,12);
+    ctx.strokeStyle='white'; ctx.lineWidth=2;
     line(-5,-15,5,-9); line(5,-15,-5,-9);
-    ctx.strokeStyle='#AAAAAA'; ctx.lineWidth=4;
-    line(20,10,50,10);
-  } else {
-    const col=p.spikeCooldown && Math.floor(p.spikeCooldown/4)%2===0 ? '#FFAA00'
-      : p.hurtTime && Math.floor(p.hurtTime/2)%2===0 ? '#FFFF00' : p.color;
-    if (p.isWinner) {
-      p.victoryTime++;
-      ctx.translate(0,-Math.abs(Math.sin(p.victoryTime*0.08))*8);
-    }
-    ctx.strokeStyle=col;
-    const legSwing=p.onGround ? (p.vx ? Math.sin(time*0.3)*8 : 0) : 6;
-    line(0,0,-10+legSwing,30); line(0,0,10-legSwing,30);
-    const lean=!p.onGround && p.vy<0 ? -p.facing*2 : p.vx ? p.facing*3 : 0;
-    const bob=p.vx ? Math.abs(Math.sin(time*0.3))*2 : 0;
-    line(0,-25,lean,0);
-    ctx.beginPath(); ctx.arc(lean,-40+bob,13,0,Math.PI*2); ctx.stroke();
-    rect('black',lean+p.facing*4,-44+bob,3,3);
-    const reach=p.attacking ? 14+Math.sin(p.attackTime/18*Math.PI)*12 : Math.cos(p.swordAngle)*16;
-    const armX=p.isWinner ? 16 : p.facing*reach;
-    const armY=p.isWinner ? -32 : -15+Math.sin(p.swordAngle)*(p.attacking ? 10 : 14);
-    line(0,-15,p.isWinner ? -16 : -12,p.isWinner ? -30 : 0);
-    line(0,-15,armX,armY);
-    drawSword(p,armX,armY,p.isWinner ? -Math.PI/2+Math.sin(p.victoryTime*0.1)*0.1 : p.swordAngle);
-    ctx.textAlign='center';
-    if (p.isWinner) {
-      ctx.font='38px sans-serif';
-      ctx.fillText('🏆',0,-78+Math.sin(p.victoryTime*0.1)*3);
-    }
-    ctx.fillStyle=col; ctx.font='bold 11px sans-serif';
-    ctx.fillText(p.colorName.toUpperCase()+(p.isWinner ? ' GEWINNT!' : ''),0,p.isWinner ? -92 : -62);
-    if (p===p2 && mode==='cpu' && !p.vx && p.onGround && !p.attacking && !p.isWinner) {
-      ctx.fillStyle='black'; ctx.fillText('Zzz',20,-55);
-    }
+    rect('#CCC',20,5,30,4);
+    ctx.restore();
+    drawHealthBarAbove(p);
+    return;
+  }
+
+  const color=p.spikeCooldown && Math.floor(p.spikeCooldown/4)%2===0 ? '#FFAA00'
+    : p.hurtTime && Math.floor(p.hurtTime/2)%2===0 ? '#FFFF00' : p.color;
+  if (p.isWinner) {
+    p.victoryTime++;
+    ctx.translate(0,-Math.abs(Math.sin(p.victoryTime*0.08))*8);
+  }
+
+  const swing=p.isWinner ? 0 : p.onGround ? (p.vx ? Math.sin(time*0.35)*9 : 0) : 7;
+  rect('#222',-9+swing*0.3,2,7,28-swing*0.2);
+  rect('#222',2-swing*0.3,2,7,28+swing*0.2);
+  rect('black',-10+swing*0.3,28,9,4);
+  rect('black',1-swing*0.3,28,9,4);
+  rect(color,-9,-25,18,28);
+  rect('#222',-9,-6,18,5);
+  rect('#FFD700',-2,-6,4,5);
+
+  ctx.save();
+  ctx.translate(-6,-18); ctx.rotate(0.6);
+  rect('#333',-2,-14,4,14);
+  rect('#DDD',-1.5,-22,3,10);
+  ctx.restore();
+
+  circle('#222',0,-38,13);
+  rect(color,-13,-47,26,6);
+  rect('#FFD700',-2,-46,4,4);
+  rect(color,-13*p.facing,-45,-6*p.facing,2);
+  rect(color,-13*p.facing,-42,-8*p.facing,2);
+  rect('white',-8,-42,16,6);
+  rect('black',-5+p.facing*2,-41,3,3);
+  rect('black',3+p.facing*2,-41,3,3);
+  if (p.attacking) {
+    rect('white',-8,-46,7,2);
+    rect('white',1,-46,7,2);
+  }
+
+  const reach=p.attacking ? 14+Math.sin(p.attackTime/18*Math.PI)*12 : Math.cos(p.swordAngle)*16;
+  const armX=p.isWinner ? 16 : p.facing*reach;
+  const armY=p.isWinner ? -32 : -15+Math.sin(p.swordAngle)*(p.attacking ? 10 : 14);
+  rect(color,-14*p.facing,-20,6*p.facing,16);
+  rect(color,armX-3,armY-3,7,14);
+  drawSword(p,armX,armY,p.isWinner ? -Math.PI/2+Math.sin(p.victoryTime*0.1)*0.1 : p.swordAngle);
+
+  ctx.textAlign='center';
+  if (p.isWinner) {
+    ctx.font='38px sans-serif';
+    ctx.fillText('🏆',0,-78);
+  }
+  ctx.fillStyle=color; ctx.font='bold 11px sans-serif';
+  ctx.strokeStyle='#222'; ctx.lineWidth=2;
+  const caption=p.name.toUpperCase()+(p.isWinner ? ' GEWINNT!' : '');
+  const captionY=p.isWinner ? -92 : -62;
+  ctx.strokeText(caption,0,captionY);
+  ctx.fillText(caption,0,captionY);
+  if (p===p2 && mode==='cpu' && !p.vx && p.onGround && !p.attacking && !p.isWinner) {
+    ctx.fillStyle='black'; ctx.fillText('Zzz',20,-55);
   }
   ctx.restore();
   drawHealthBarAbove(p);
@@ -638,10 +700,10 @@ function drawArena() {
 
 function draw() {
   drawArena();
-  if (p1.dead) drawStickman(p1);
-  if (p2.dead) drawStickman(p2);
-  if (!p1.dead) drawStickman(p1);
-  if (!p2.dead) drawStickman(p2);
+  if (p1.dead) drawNinja(p1);
+  if (p2.dead) drawNinja(p2);
+  if (!p1.dead) drawNinja(p1);
+  if (!p2.dead) drawNinja(p2);
   sparks = sparks.filter(s => s.life>0);
   for (const s of sparks) {
     s.life--;
